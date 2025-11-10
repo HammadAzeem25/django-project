@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/1.11/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
@@ -29,6 +30,9 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-CHANGE-THIS-IN-PRODUC
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False") == "True"
+
+if 'test' in sys.argv:
+    DEBUG = True
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
@@ -101,6 +105,15 @@ else:
             'PASSWORD': os.environ.get("DB_PASSWORD", 'postgres'),
             'HOST': os.environ.get("DB_HOST", 'localhost'),
             'PORT': os.environ.get("DB_PORT", '5432'),
+        }
+    }
+
+# Use SQLite for automated tests to avoid external database dependencies.
+if 'test' in sys.argv:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'test_db.sqlite3',
         }
     }
 
